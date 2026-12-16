@@ -379,6 +379,8 @@ function collectResume() {
     personal.phone = `+${dialCode} ${phoneNumber}`;
   }
 
+  const seenSkills = new Set();
+
   const resume = {
     personal,
     summary: data.get("summary").trim(),
@@ -387,7 +389,13 @@ function collectResume() {
       .get("skills")
       .split(",")
       .map((skill) => skill.trim())
-      .filter(Boolean),
+      .filter(Boolean)
+      .filter((skill) => {
+        const key = skill.toLowerCase();
+        if (seenSkills.has(key)) return false;
+        seenSkills.add(key);
+        return true;
+      }),
     experience: readEntries("experience"),
     projects: readEntries("projects"),
     certifications: readEntries("certifications"),
